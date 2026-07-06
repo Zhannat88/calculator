@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Payroll Report Tool - HR&Partners</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 p-4 md:p-8">
+<div class="max-w-5xl mx-auto bg-white p-6 rounded-xl shadow-lg">
+<h1 class="text-2xl font-bold text-slate-800 mb-4">Отчет по ЗП (2026)</h1>
+<p class="text-sm text-slate-500 mb-6">С учетом 2% запаса на налоги/соцотчисления.</p>
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-slate-800 text-white text-sm">
+<th class="p-3 rounded-tl-lg">Сотрудник</th>
+<th class="p-3">База (₸)</th>
+<th class="p-3">Режим налогов</th>
+<th class="p-3">К выплате</th>
+<th class="p-3 rounded-tr-lg">Расход агентства</th>
+</tr>
+</thead>
+<tbody id="payroll-body">
+<!-- Строки добавляются через JS -->
+</tbody>
+</table>
+<button onclick="addRow()" class="mt-4 bg-blue-600 text-white px-4 py-2 rounded-lg font-bold text-sm">+ Добавить сотрудника</button>
+<div class="mt-8 p-6 bg-slate-900 text-white rounded-lg flex justify-between items-center">
+<div>
+<h2 class="text-lg">Итого к выплате сотрудникам:</h2>
+<div id="total-net" class="text-3xl font-bold">0 ₸</div>
+</div>
+<div>
+<h2 class="text-lg text-right">Всего расходов агентства (с запасом 2%):</h2>
+<div id="total-cost" class="text-3xl font-bold text-yellow-400 text-right">0 ₸</div>
+</div>
+</div>
+</div>
+
+<script>
+let rows = [{ name: 'Оператор', base: 150000, model: 'net' }];
+
+function addRow() {
+rows.push({ name: 'Новый', base: 100000, model: 'net' });
+render();
+}
+
+function update(i, field, val) {
+rows[i][field] = field === 'base' ? Number(val) : val;
+render();
+}
+
+function render() {
+const body = document.getElementById('payroll-body');
+body.innerHTML = '';
+let totalNet = 0;
+let totalCost = 0;
+
+rows.forEach((r, i) => {
+let net = 0;
+let cost = 0;
+
+if (r.model === 'gross') {
+// Налог внутри (Gross): 150к = 150к + налог внутри
+net = r.base * 0.8; // Условно, остаток сотруднику
+cost = r.base;
+} else if (r.model === 'net') {
+// Налог сверху (Net+25%): 150к + 37.5к
+net = r.base;
+cost = r.base * 1.25;
+} else {
+// Самозанятый
+net = r.base;
+cost = r.base;
+}
+
+// Запас 2% (2026)
+cost = cost * 1.02;
+
+totalNet += net;
+totalCost += cost;
+
+body.innerHTML += `
+<tr class="border-b">
+<td class="p-3"><input value="${r.name}" onchange="update(${i}, 'name', this.value)" class="w-full border p-1 rounded"></td>
+<td class="p-3"><input type="number" value="${r.base}" onchange="update(${i}, 'base', this.value)" class="w-full border p-1 rounded"></td>
+<td class="p-3">
+<select onchange="update(${i}, 'model', this.value)" class="w-full border p-1 rounded">
+<option value="net" ${r.model=='net'?'selected':''}>Net+25% (Сверху)</option>
+<option value="gross" ${r.model=='gross'?'selected':''}>Gross (Внутри)</option>
+<option value="self" ${r.model=='self'?'selected':''}>Самозанятый (0%)</option>
+</select>
+</td>
+<td class="p-3">${Math.round(net).toLocaleString()} ₸</td>
+<td class="p-3 font-bold text-slate-800">${Math.round(cost).toLocaleString()} ₸</td>
+</tr>
+`;
+});
+document.getElementById('total-net').innerText = Math.round(totalNet).toLocaleString() + ' ₸';
+document.getElementById('total-cost').innerText = Math.round(totalCost).toLocaleString() + ' ₸';
+}
+render();
+</script>
+</body>
+</html>
