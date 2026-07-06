@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>HR&Partners - Сметный Калькулятор PRO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f8fafc; font-family: sans-serif; padding: 20px; }
+        .card { background: white; border-radius: 16px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); padding: 30px; max-width: 900px; margin: 0 auto; }
+        .details-panel { display: none; margin-top: 10px; padding: 15px; background: #f1f5f9; border-radius: 8px; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1 class="text-2xl font-bold mb-6 text-slate-800">HR&Partners: Интеллектуальный Калькулятор</h1>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div>
+                <label class="block text-sm font-bold text-slate-600">Сумма контракта (₸)</label>
+                <input type="number" id="rev" value="1000000" class="w-full border-2 border-slate-200 p-3 rounded-lg mt-1 focus:border-blue-500 outline-none" oninput="calc()">
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-600">Плановых сделок в мес.</label>
+                <input type="number" id="deals" value="3" class="w-full border-2 border-slate-200 p-3 rounded-lg mt-1 focus:border-blue-500 outline-none" oninput="calc()">
+            </div>
+        </div>
+
+        <!-- Кнопки детализации -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <button onclick="toggle('infra-details')" class="bg-blue-600 text-white p-3 rounded-lg font-bold text-sm hover:bg-blue-700">Инфраструктура</button>
+            <button onclick="toggle('acc-details')" class="bg-blue-600 text-white p-3 rounded-lg font-bold text-sm hover:bg-blue-700">Бухгалтерия</button>
+            <button onclick="toggle('fot-details')" class="bg-blue-600 text-white p-3 rounded-lg font-bold text-sm hover:bg-blue-700">ФОТ и Налоги</button>
+        </div>
+
+        <div id="infra-details" class="details-panel">LinkedIn: 25,000 ₸ | АТС: 9,400 ₸ | TrustMe: 5,333 ₸ (усредн.)</div>
+        <div id="acc-details" class="details-panel">Бухгалтерия: 300,000 ₸ за квартал (100,000 ₸/мес). Распределяется на количество сделок.</div>
+        <div id="fot-details" class="details-panel">Базовая ставка сотрудника + 25% обязательных налоговых отчислений.</div>
+
+        <div id="result-box" class="p-6 rounded-xl transition-all border-2">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <h2 class="text-slate-500 text-sm font-bold">ЧИСТАЯ ПРИБЫЛЬ</h2>
+                    <div id="results" class="text-3xl font-black">0 ₸</div>
+                </div>
+                <div>
+                    <h2 class="text-slate-500 text-sm font-bold">РЕНТАБЕЛЬНОСТЬ</h2>
+                    <div id="margin" class="text-3xl font-black">0%</div>
+                </div>
+            </div>
+            <div id="warning" class="mt-4 text-xs font-bold uppercase hidden text-red-600">Критическая зона: ниже 40%</div>
+        </div>
+    </div>
+
+    <script>
+        function toggle(id) {
+            const el = document.getElementById(id);
+            el.style.display = el.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function calc() {
+            const rev = parseFloat(document.getElementById('rev').value) || 0;
+            const deals = parseFloat(document.getElementById('deals').value) || 1;
+            
+            // Расходы
+            const infra = 25000 + 9400 + 5333; // LinkedIn + АТС + TrustMe
+            const acc = 100000; // 300к / 3 мес
+            const overhead = (infra + acc) / Math.max(deals, 1);
+            
+            const fot = 187500;
+            const variable = 50000 + 2500 + (rev * 0.05);
+            
+            const totalExp = overhead + fot + variable;
+            const profit = rev - totalExp;
+            const margin = (profit / rev) * 100;
+            
+            document.getElementById('results').innerText = Math.round(profit).toLocaleString() + ' ₸';
+            document.getElementById('margin').innerText = margin.toFixed(1) + '%';
+            
+            const box = document.getElementById('result-box');
+            const warn = document.getElementById('warning');
+            
+            if (margin < 40) {
+                box.className = 'p-6 rounded-xl transition-all border-2 border-red-500 bg-red-50';
+                warn.classList.remove('hidden');
+            } else {
+                box.className = 'p-6 rounded-xl transition-all border-2 border-green-500 bg-green-50';
+                warn.classList.add('hidden');
+            }
+        }
+        calc();
+    </script>
+</body>
+</html>
